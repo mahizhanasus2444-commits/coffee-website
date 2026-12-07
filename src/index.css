@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { background: #2a190e; }
+html, body { overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; color: #2a190e; font-family: Inter, sans-serif; background: #ede4d6; -webkit-font-smoothing: antialiased; }
+::selection { background: #9a7452; color: #fff; }
+
+.eyebrow { font-size: .68rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
+
+.btn-latte, .btn-espresso, .btn-outline, .btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+  font-size: .82rem; font-weight: 500; padding: .7rem 1.6rem; transition: background-color .3s, color .3s, transform .3s, box-shadow .3s;
+}
+.btn-latte { background: #dcbf96; color: #2a190e; }
+.btn-latte:hover { background: #ead2ad; transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(220, 191, 150, .7); }
+.btn-espresso { background: #6e4a30; color: #f8f1e6; }
+.btn-espresso:hover { background: #5a3a24; transform: translateY(-1px); }
+.btn-outline { border: 1px solid rgba(42, 25, 14, .35); color: #2a190e; }
+.btn-outline:hover { background: rgba(42, 25, 14, .06); }
+.btn-ghost { border: 1px solid rgba(248, 241, 230, .7); color: #f8f1e6; background: rgba(60, 35, 18, .25); }
+.btn-ghost:hover { background: rgba(248, 241, 230, .18); }
+
+:focus-visible { outline: 2px solid #dcbf96; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
