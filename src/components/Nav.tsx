@@ -20,8 +20,8 @@ export default function Nav() {
     <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-3 pointer-events-none'}`}>
       <nav aria-label="Main" className={`flex items-center justify-between px-[6vw] py-4 transition-colors duration-500 ${solid ? 'bg-[#2a190e]/90 shadow-[0_6px_24px_-12px_rgba(0,0,0,.5)]' : ''}`}>
         <button onClick={() => go('home')} className="text-left leading-none text-cream-50">
-          <span className="font-serif text-2xl md:text-[1.7rem]">Coffee</span>
-          <span className="block text-[.55rem] tracking-[.35em] mt-1 text-cream-100/70">COFFEE HOUSE</span>
+          <span className="font-serif text-2xl md:text-[1.7rem]">Brew &amp; Bite</span>
+          <span className="block text-[.55rem] tracking-[.35em] mt-1 text-cream-100/70">CAFE · KITCHEN</span>
         </button>
         <ul className="hidden md:flex gap-9 text-[.82rem] text-cream-100/85">
           {NAV.map(([l, id], i) => (

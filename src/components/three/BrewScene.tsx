@@ -137,7 +137,7 @@ function brandPlate() {
   return canvasTexture(512, 128, (g) => {
     g.fillStyle = '#1a1a1a'; g.fillRect(0, 0, 512, 128)
     g.fillStyle = '#d9b98f'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.font = '600 54px "Playfair Display", serif'; g.fillText('Coffee House', 256, 58)
+    g.font = '600 54px "Playfair Display", serif'; g.fillText('Brew & Bite', 256, 58)
     g.font = '500 18px Inter, sans-serif'; g.fillText('ESPRESSO  ·  SINCE 1998', 256, 102)
   })
 }

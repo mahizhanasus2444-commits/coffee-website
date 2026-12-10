@@ -269,8 +269,8 @@ export function siteScreen(w = 1600, h = 1000) {
     g.drawImage(src, 0, (src.height - sh) / 2, src.width, sh, 0, 0, w, heroH)
     g.fillStyle = 'rgba(30,18,10,.28)'; g.fillRect(0, 0, w, heroH)
     // nav
-    g.fillStyle = '#f5ead8'; g.font = `600 ${w * .028}px "Playfair Display", serif`; g.fillText('Coffee', w * .05, h * .075)
-    g.font = `${w * .008}px Inter, sans-serif`; g.fillText('COFFEE HOUSE', w * .052, h * .095)
+    g.fillStyle = '#f5ead8'; g.font = `600 ${w * .028}px "Playfair Display", serif`; g.fillText('Brew & Bite', w * .05, h * .075)
+    g.font = `${w * .008}px Inter, sans-serif`; g.fillText('CAFE · KITCHEN', w * .052, h * .095)
     g.font = `500 ${w * .011}px Inter, sans-serif`
     ;['Home', 'Menu', 'About', 'Shop', 'Contact'].forEach((t, i) => g.fillText(t, w * (.36 + i * .065), h * .072))
     g.fillStyle = '#d9b98f'; g.beginPath(); g.roundRect(w * .85, h * .045, w * .1, h * .045, h * .03); g.fill()
