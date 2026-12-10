@@ -97,11 +97,24 @@ export default function AutoTour() {
     setDone(true)
   }, [])
 
-  // Starts on its own shortly after load (reduced-motion visitors start it themselves).
+  // Starts on its own once the page has finished loading its 3D scenes: it waits for the main
+  // thread to stay free for a full second (at least 1.8 s, at most 8 s after load), so the first
+  // moves never stutter. Reduced-motion visitors start it themselves.
   useEffect(() => {
     if (prefersReduced) return
-    const t = setTimeout(() => { if (window.scrollY < 10) play(0) }, 1800)
-    return () => clearTimeout(t)
+    const t0 = performance.now()
+    let last = t0, calm = 0
+    const id = window.setInterval(() => {
+      const now = performance.now()
+      calm = now - last < 150 ? calm + 1 : 0 // a late tick means something blocked the page
+      last = now
+      const waited = now - t0
+      if ((waited > 1800 && calm >= 10) || waited > 8000) {
+        clearInterval(id)
+        if (window.scrollY < 10) play(0)
+      }
+    }, 100)
+    return () => clearInterval(id)
   }, [play])
 
   // The visitor takes over: wheel, touch, keys or a nav click pause the tour.

@@ -10,6 +10,7 @@ import { VegMark } from './VegMark'
 import { inr } from './format'
 import { useScrollFrame } from '../scroll'
 import DevStep from './three/DevStep'
+import Warmup from './three/Warmup'
 
 const MenuScene = lazy(() => import('./three/MenuScene'))
 const ICONS: Record<IconName, typeof Coffee> = { Coffee, Leaf, CupSoda, Sandwich, Soup, Croissant, Candy }
@@ -58,6 +59,7 @@ export default function Menu({ gl }: { gl: boolean }) {
     const id = window.setTimeout(() => setSettling(false), 2500)
     return () => clearTimeout(id)
   }, [cooking, hover, item.id, playId])
+  const [warm, setWarm] = useState(false) // shaders compiled: safe to draw
   const live = active && (cooking || hover || settling)
 
   useScrollFrame(() => {
@@ -141,14 +143,14 @@ export default function Menu({ gl }: { gl: boolean }) {
             <div className="relative h-[360px] md:h-[440px]" data-cursor="Drag" onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
               {gl && near ? (
                 <Canvas
-                  frameloop={live ? 'always' : 'demand'}
+                  frameloop={!warm ? 'never' : live ? 'always' : 'demand'}
                   camera={{ position: [0, 1.6, 3.1], fov: 35 }}
                   dpr={[1, MAX_DPR]}
                   gl={{ antialias: true }}
                   onCreated={({ gl }) => { gl.toneMappingExposure = 1.1 }}
                   aria-label={`3D view of ${item.name}`}
                 >
-                  <Suspense fallback={null}><MenuScene item={item} playId={playId} skip={skip} /></Suspense>
+                  <Suspense fallback={null}><MenuScene item={item} playId={playId} skip={skip} /><Warmup onReady={() => setWarm(true)} /></Suspense>
                   {import.meta.env.DEV && <DevStep />}
                 </Canvas>
               ) : (

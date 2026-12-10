@@ -6,6 +6,7 @@ import Laptop, { SCREEN_H, SCREEN_W } from './Laptop'
 import { BeanField, LatteGlass, Mug, SaucerCup, SoftShadow } from './three/Coffee'
 import { heroBeans } from './three/CoffeeStage'
 import DevStep from './three/DevStep'
+import Warmup from './three/Warmup'
 import { burlap, cafe, siteScreen, wood } from '../art'
 import { useBlobUrl } from './useBlobUrl'
 import { anchor } from '../anchors'
@@ -204,6 +205,7 @@ export default function IntroHero({ gl }: { gl: boolean }) {
   const [hint, setHint] = useState(true)
   const maxDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
   const [dpr, setDpr] = useState(maxDpr)
+  const [warm, setWarm] = useState(false) // the poster image shows until the shaders are compiled
   const bg = useBlobUrl(() => cafe(2400, 1500, true, 3), .92)
   const room = useBlobUrl(() => cafe(2048, 1280, false, 8))
 
@@ -260,7 +262,7 @@ export default function IntroHero({ gl }: { gl: boolean }) {
             {room && <img src={room} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             {fontsReady && (
               <Canvas
-                className="!absolute inset-0" frameloop={reveal < 1 ? 'always' : 'never'}
+                className="!absolute inset-0" frameloop={warm && reveal < 1 ? 'always' : 'never'}
                 camera={{ position: [-2.5, 1.15, 4.3], fov: FOV, near: .05, far: 60 }}
                 dpr={dpr}
                 gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -270,6 +272,7 @@ export default function IntroHero({ gl }: { gl: boolean }) {
                 {/* keeps scrolling smooth: drops resolution if the GPU can't hold the frame rate */}
                 <PerformanceMonitor onDecline={() => setDpr(Math.min(maxDpr, MIN_DPR))} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => setDpr(Math.min(maxDpr, MIN_DPR))} />
                 <IntroScene progress={progress} />
+                <Warmup onReady={() => setWarm(true)} />
                 {import.meta.env.DEV && <DevStep />}
               </Canvas>
             )}

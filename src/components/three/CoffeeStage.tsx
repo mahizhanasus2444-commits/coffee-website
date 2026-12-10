@@ -7,6 +7,7 @@ import { place } from '../../anchors'
 import { smooth, stage } from '../../stage'
 import { MAX_DPR, prefersReduced } from '../../data'
 import DevStep from './DevStep'
+import Warmup from './Warmup'
 import { Bean, BeanField, CARAMEL, Droplet, IceCube, LatteGlass, MILK, Pedestal, Ribbon, SaucerCup, SoftShadow } from './Coffee'
 
 const { lerp, damp } = THREE.MathUtils
@@ -171,14 +172,16 @@ export default function CoffeeStage() {
   // Only render while something of ours can be on screen: after the intro reveal starts and
   // before the first opaque story section (origin) has slid over the viewport.
   const [active, setActive] = useState(false)
+  const [warm, setWarm] = useState(false) // compiled at load, long before the hero needs it
   useScrollFrame(() => {
     const cover = document.getElementById('origin')
     setActive(stage.reveal > .3 && (!cover || cover.getBoundingClientRect().top > 0))
   })
   return (
     <div className="fixed inset-0 z-10 pointer-events-none" aria-hidden>
-      <Canvas frameloop={active ? 'always' : 'never'} camera={{ position: [0, 0, 10], fov: 30 }} dpr={[1, MAX_DPR]} gl={{ alpha: true, antialias: true }} onCreated={({ gl }) => { gl.domElement.style.opacity = '0' }}>
+      <Canvas frameloop={warm && active ? 'always' : 'never'} camera={{ position: [0, 0, 10], fov: 30 }} dpr={[1, MAX_DPR]} gl={{ alpha: true, antialias: true }} onCreated={({ gl }) => { gl.domElement.style.opacity = '0' }}>
         <Scene />
+        <Warmup onReady={() => setWarm(true)} />
         {import.meta.env.DEV && <DevStep />}
       </Canvas>
     </div>

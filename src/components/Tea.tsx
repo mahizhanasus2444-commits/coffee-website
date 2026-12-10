@@ -22,7 +22,7 @@ const CHAI: Step[] = [
 export function TeaOrigin({ gl }: { gl: boolean }) {
   return (
     <PinnedStory
-      id="tea" eyebrow="Tea · From estate to leaf" steps={ORIGIN} height="h-[300vh]" gl={gl} eager={false}
+      id="tea" eyebrow="Tea · From estate to leaf" steps={ORIGIN} height="h-[300vh]" gl={gl}
       label="Tea leaves being plucked, withered, rolled and dried"
       scene={(progress) => <TeaOriginScene progress={progress} />}
     />
@@ -32,7 +32,7 @@ export function TeaOrigin({ gl }: { gl: boolean }) {
 export function TeaBrew({ gl }: { gl: boolean }) {
   return (
     <PinnedStory
-      id="chai" eyebrow="Tea · Masala chai" steps={CHAI} height="h-[280vh]" gl={gl} eager={false}
+      id="chai" eyebrow="Tea · Masala chai" steps={CHAI} height="h-[280vh]" gl={gl}
       label="Masala chai being boiled, spiced, milked and strained into a glass"
       scene={(progress) => <TeaBrewScene progress={progress} />}
     />

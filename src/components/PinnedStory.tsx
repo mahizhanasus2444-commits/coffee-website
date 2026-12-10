@@ -6,20 +6,43 @@ import { pinProgress } from '../stage'
 import { useScrollFrame } from '../scroll'
 import { MAX_DPR, MIN_DPR } from '../data'
 import DevStep from './three/DevStep'
+import Warmup from './three/Warmup'
 
 export interface Step { n: string; title: string; text: string; at: number }
 
 
-// Mounts a heavy 3D canvas once the browser is idle after load (so shaders compile while the
-// visitor is still reading the hero, not mid-scroll), or earlier if the section gets close.
+// Heavy 3D canvases are built one at a time, each waiting for the page to stop scrolling and the
+// browser to be idle, so building a scene never lands in the middle of a scroll (or a tour move).
+const queue: (() => void)[] = []
+let busy = false, lastScroll = 0
+if (typeof window !== 'undefined') window.addEventListener('scroll', () => { lastScroll = performance.now() }, { passive: true })
+function pump() {
+  if (busy || !queue.length) return
+  busy = true
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
+  const attempt = () => {
+    if (performance.now() - lastScroll < 350) { setTimeout(attempt, 200); return }
+    w.requestIdleCallback ? w.requestIdleCallback(build, { timeout: 1200 }) : setTimeout(build, 50)
+  }
+  const build = () => {
+    if (performance.now() - lastScroll < 350) { setTimeout(attempt, 200); return }
+    queue.shift()?.()
+    setTimeout(() => { busy = false; pump() }, 700) // let it settle before building the next one
+  }
+  attempt()
+}
+
+// Mounts a heavy 3D canvas when its turn in the queue comes (or earlier, via the setter, if the
+// visitor reaches the section first).
 export function useIdleMount(enabled = true) {
   const [ready, setReady] = useState(false)
   useEffect(() => {
     if (!enabled) return
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }
-    const go = () => setReady(true)
-    if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 4000 })
-    else setTimeout(go, 2500)
+    let live = true
+    const go = () => { if (live) setReady(true) }
+    queue.push(go)
+    pump()
+    return () => { live = false; const i = queue.indexOf(go); if (i >= 0) queue.splice(i, 1) }
   }, [enabled])
   return [ready, setReady] as const
 }
@@ -47,6 +70,7 @@ export default function PinnedStory({ id, eyebrow, steps, height, label, gl, sce
   const [active, setActive] = useState(false)
   const maxDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
   const [dpr, setDpr] = useState(maxDpr)
+  const [warm, setWarm] = useState(false) // shaders compiled: safe to draw
 
   useScrollFrame(() => {
     const el = sec.current
@@ -71,7 +95,7 @@ export default function PinnedStory({ id, eyebrow, steps, height, label, gl, sce
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {gl && near && (
           <Canvas
-            className="!absolute inset-0" frameloop={active ? 'always' : 'demand'}
+            className="!absolute inset-0" frameloop={!warm ? 'never' : active ? 'always' : 'demand'}
             camera={{ position: [0, 1.25, 3.9], fov: 35, near: .05, far: 60 }}
             dpr={dpr}
             gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -79,7 +103,7 @@ export default function PinnedStory({ id, eyebrow, steps, height, label, gl, sce
             aria-label={label}
           >
             <PerformanceMonitor onDecline={() => setDpr(Math.min(maxDpr, MIN_DPR))} onIncline={() => setDpr(maxDpr)} flipflops={3} onFallback={() => setDpr(Math.min(maxDpr, MIN_DPR))} />
-            <Suspense fallback={null}>{scene(progress)}</Suspense>
+            <Suspense fallback={null}>{scene(progress)}<Warmup onReady={() => setWarm(true)} /></Suspense>
             {import.meta.env.DEV && <DevStep />}
           </Canvas>
         )}
