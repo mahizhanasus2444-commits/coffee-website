@@ -4,6 +4,7 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { cafe, wood } from '../../art'
+import { lowGPU } from '../../data'
 
 // Shared set dressing for the opaque story scenes (brew, origin, menu).
 
@@ -18,7 +19,7 @@ export const tex = (c: HTMLCanvasElement, repeat?: [number, number]) => {
 // Blurred cafe as the scene background, cropped like CSS object-fit: cover.
 export function Backdrop({ seed = 12 }: { seed?: number }) {
   const { scene, size } = useThree()
-  const t = useMemo(() => tex(cafe(2048, 1280, false, seed)), [seed])
+  const t = useMemo(() => tex(cafe(1024, 640, false, seed)), [seed])
   useMemo(() => {
     const img = 2048 / 1280, view = size.width / size.height
     t.repeat.set(view < img ? view / img : 1, view < img ? 1 : img / view)
@@ -29,7 +30,7 @@ export function Backdrop({ seed = 12 }: { seed?: number }) {
 }
 
 export function Counter({ seed = 31, size = [24, 24] as [number, number], x = 0 }) {
-  const map = useMemo(() => tex(wood(2048, 1024, seed, .75), [size[0] / 5, size[1] / 5]), [seed, size])
+  const map = useMemo(() => tex(wood(1024, 512, seed, .75), [size[0] / 5, size[1] / 5]), [seed, size])
   return (
     <mesh rotation-x={-Math.PI / 2} position-x={x}>
       <planeGeometry args={size} />
@@ -55,7 +56,7 @@ export function StudioLights() {
 
 // `frames` limits how many frames the shadow is re-rendered (static props need only a few).
 export function Shadows({ x = 0, scale = 5, frames = 30 }) {
-  return <ContactShadows position={[x, .002, 0]} opacity={.7} scale={scale} blur={2.4} far={1.6} resolution={512} color="#140a04" frames={frames} />
+  return <ContactShadows position={[x, .002, 0]} opacity={.7} scale={scale} blur={2.4} far={1.6} resolution={lowGPU ? 256 : 512} color="#140a04" frames={frames} />
 }
 
 export function FinishFX({ bloom = .35 }) {

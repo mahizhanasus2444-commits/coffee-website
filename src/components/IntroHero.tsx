@@ -6,10 +6,11 @@ import Laptop, { SCREEN_H, SCREEN_W } from './Laptop'
 import { BeanField, LatteGlass, Mug, SaucerCup, SoftShadow } from './three/Coffee'
 import { heroBeans } from './three/CoffeeStage'
 import DevStep from './three/DevStep'
-import { burlap, cafe, siteScreen, url, wood } from '../art'
+import { burlap, cafe, siteScreen, wood } from '../art'
+import { useBlobUrl } from './useBlobUrl'
 import { anchor } from '../anchors'
 import { pinProgress, smooth, stage } from '../stage'
-import { MAX_DPR, MIN_DPR, prefersReduced } from '../data'
+import { MAX_DPR, MIN_DPR, lowGPU, prefersReduced } from '../data'
 import { scrollToId, useScrollFrame } from '../scroll'
 
 const { lerp } = THREE.MathUtils
@@ -179,7 +180,7 @@ function IntroScene({ progress }: { progress: React.MutableRefObject<number> }) 
         <Lightformer form="ring" intensity={2} color="#ffd59e" position={[0, 5, 0]} scale={2} rotation-x={Math.PI / 2} />
       </Environment>
       <Table />
-      <ContactShadows position={[.3, .004, -.1]} opacity={.75} scale={7} blur={2.2} far={1.6} resolution={512} frames={60} color="#1a0e06" />
+      <ContactShadows position={[.3, .004, -.1]} opacity={.75} scale={7} blur={2.2} far={1.6} resolution={lowGPU ? 256 : 512} frames={60} color="#1a0e06" />
       <group rotation-y={-.12} position={[.3, 0, -.2]}>
         <Laptop color="#4c4f55" keyColor="#141517" screen={<LiveScreen />} />
         {/* invisible marker at the screen centre, facing out of the screen */}
@@ -203,8 +204,8 @@ export default function IntroHero({ gl }: { gl: boolean }) {
   const [hint, setHint] = useState(true)
   const maxDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR)
   const [dpr, setDpr] = useState(maxDpr)
-  const bg = useMemo(() => url(cafe(2400, 1500, true, 3), .92), [])
-  const room = useMemo(() => url(cafe(2048, 1280, false, 8)), [])
+  const bg = useBlobUrl(() => cafe(2400, 1500, true, 3), .92)
+  const room = useBlobUrl(() => cafe(2048, 1280, false, 8))
 
   useEffect(() => { document.fonts.ready.then(() => setFontsReady(true)) }, [])
   useScrollFrame(() => {
@@ -223,7 +224,7 @@ export default function IntroHero({ gl }: { gl: boolean }) {
         {/* ---- the coffee site hero (revealed as the camera enters the screen) ---- */}
         <div className="absolute inset-0 flex flex-col" style={{ opacity: reveal }}>
           <div id="home" className="relative h-[72%] overflow-hidden bg-espresso">
-            <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {bg && <img src={bg} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             <div className="absolute inset-0 bg-[#1e120a]/30" />
             <div className="relative z-20 h-full px-[6vw] flex flex-col justify-start md:justify-center pt-24 md:pt-10 max-w-[52rem]">
               <p className="eyebrow text-latte-200">Freshly roasted · Since 1998</p>
@@ -256,7 +257,7 @@ export default function IntroHero({ gl }: { gl: boolean }) {
         {gl && (
           <div className="absolute inset-0" style={{ opacity: 1 - reveal, visibility: reveal < 1 ? 'visible' : 'hidden' }}>
             {/* poster while the 3D scene boots; the scene draws the same room as its background */}
-            <img src={room} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            {room && <img src={room} alt="" className="absolute inset-0 w-full h-full object-cover" />}
             {fontsReady && (
               <Canvas
                 className="!absolute inset-0" frameloop={reveal < 1 ? 'always' : 'never'}

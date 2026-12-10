@@ -49,6 +49,16 @@ export default function Menu({ gl }: { gl: boolean }) {
   }, [playId, skip, food])
   const cooking = food && prog < 1
   const step = cooking ? Math.min(2, Math.floor(prog * 3)) : -1
+  // The dish only needs a live render loop while it is cooking, being dragged, or settling after
+  // either; the rest of the time the finished frame stays on screen and the GPU rests.
+  const [hover, setHover] = useState(false)
+  const [settling, setSettling] = useState(true)
+  useEffect(() => {
+    setSettling(true)
+    const id = window.setTimeout(() => setSettling(false), 2500)
+    return () => clearTimeout(id)
+  }, [cooking, hover, item.id, playId])
+  const live = active && (cooking || hover || settling)
 
   useScrollFrame(() => {
     const r = sec.current?.getBoundingClientRect()
@@ -128,10 +138,10 @@ export default function Menu({ gl }: { gl: boolean }) {
 
           {/* 3D dish + details */}
           <div className="rounded-[24px] overflow-hidden bg-espresso shadow-[0_30px_60px_-30px_rgba(42,25,14,.7)] lg:sticky lg:top-24">
-            <div className="relative h-[360px] md:h-[440px]" data-cursor="Drag">
+            <div className="relative h-[360px] md:h-[440px]" data-cursor="Drag" onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
               {gl && near ? (
                 <Canvas
-                  frameloop={active ? 'always' : 'demand'}
+                  frameloop={live ? 'always' : 'demand'}
                   camera={{ position: [0, 1.6, 3.1], fov: 35 }}
                   dpr={[1, MAX_DPR]}
                   gl={{ antialias: true }}

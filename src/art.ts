@@ -21,6 +21,14 @@ const memo = (key: string, make: () => HTMLCanvasElement) => {
 }
 export const url = (c: HTMLCanvasElement, q = .86) => c.toDataURL('image/jpeg', q)
 
+/** an object URL for a painted canvas, encoded off the main thread (resolves to '' on failure) */
+const blobUrls = new Map<HTMLCanvasElement, Promise<string>>()
+export const blobUrl = (c: HTMLCanvasElement, q = .86) => {
+  let p = blobUrls.get(c)
+  if (!p) { p = new Promise((res) => c.toBlob((b) => res(b ? URL.createObjectURL(b) : ''), 'image/jpeg', q)); blobUrls.set(c, p) }
+  return p
+}
+
 // ---------- wood ----------
 export function wood(w = 1024, h = 512, seed = 7, tone = 1) {
   return memo(`wood${w}x${h}-${seed}-${tone}`, () => {
@@ -72,7 +80,11 @@ function bean2d(g: Ctx, x: number, y: number, s: number, a: number) {
 export function cafe(w = 1600, h = 1000, withTable = true, seed = 3) {
   return memo(`cafe${w}x${h}-${withTable}-${seed}`, () => {
     const [c, g] = canvas(w, h)
-    const [b, bg] = canvas(w, h)
+    // The room is blurred anyway, so it is painted at a quarter of the size (16x fewer pixels to
+    // fill and blur) and scaled up; the drawing code still works in full-size coordinates.
+    const Q = 4
+    const [b, bg] = canvas(Math.ceil(w / Q), Math.ceil(h / Q))
+    bg.scale(1 / Q, 1 / Q)
     const r = rng(seed)
     // back wall: brick left, window light right
     const wall = bg.createLinearGradient(0, 0, w, 0)
@@ -115,9 +127,11 @@ export function cafe(w = 1600, h = 1000, withTable = true, seed = 3) {
       bg.fillStyle = glow; bg.fillRect(0, 0, w, h)
     })
     // blur the whole room
-    g.filter = `blur(${Math.round(w / 140)}px)`
-    g.drawImage(b, 0, 0)
-    g.filter = 'none'
+    const [s2, sg] = canvas(b.width, b.height)
+    sg.filter = `blur(${Math.max(1, Math.round(w / 140 / Q))}px)`
+    sg.drawImage(b, 0, 0)
+    g.imageSmoothingQuality = 'high'
+    g.drawImage(s2, 0, 0, w, h)
     // bokeh dots
     for (let i = 0; i < 26; i++) {
       const x = r() * w, y = r() * h * .6, s = 8 + r() * 30

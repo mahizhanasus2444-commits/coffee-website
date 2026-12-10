@@ -1,9 +1,24 @@
 export const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 export const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
-// 3D canvas resolution: full retina sharpness; if frames drop we never go below MIN_DPR,
-// so the picture stays crisp (the scenes themselves are kept light instead).
-export const MAX_DPR = isMobile ? 1.5 : 2
-export const MIN_DPR = isMobile ? 1.25 : 1.5
+// Integrated / mobile GPUs (Intel UHD & Iris, Mali, Adreno...) run out of fill rate long before
+// the CPU is busy, so on those every canvas renders at 1:1 pixels instead of retina.
+function detectLowGPU() {
+  if (typeof window === 'undefined') return false
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+    const name = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : ''
+    gl?.getExtension('WEBGL_lose_context')?.loseContext() // free the probe context straight away
+    return /intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|basic render/i.test(name) || (navigator.hardwareConcurrency || 8) <= 4
+  } catch {
+    return true
+  }
+}
+export const lowGPU = detectLowGPU()
+
+// 3D canvas resolution: retina sharpness on capable GPUs; if frames drop we never go below MIN_DPR.
+export const MAX_DPR = lowGPU ? 1 : isMobile ? 1.5 : 2
+export const MIN_DPR = lowGPU ? 1 : isMobile ? 1.25 : 1.5
 
 export const hasWebGL = () => {
   try {

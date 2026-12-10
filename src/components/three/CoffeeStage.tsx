@@ -5,7 +5,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { place } from '../../anchors'
 import { smooth, stage } from '../../stage'
-import { isMobile, prefersReduced } from '../../data'
+import { MAX_DPR, prefersReduced } from '../../data'
 import DevStep from './DevStep'
 import { Bean, BeanField, CARAMEL, Droplet, IceCube, LatteGlass, MILK, Pedestal, Ribbon, SaucerCup, SoftShadow } from './Coffee'
 
@@ -177,7 +177,7 @@ export default function CoffeeStage() {
   })
   return (
     <div className="fixed inset-0 z-10 pointer-events-none" aria-hidden>
-      <Canvas frameloop={active ? 'always' : 'never'} camera={{ position: [0, 0, 10], fov: 30 }} dpr={isMobile ? [1, 1.5] : [1, 2]} gl={{ alpha: true, antialias: true }} onCreated={({ gl }) => { gl.domElement.style.opacity = '0' }}>
+      <Canvas frameloop={active ? 'always' : 'never'} camera={{ position: [0, 0, 10], fov: 30 }} dpr={[1, MAX_DPR]} gl={{ alpha: true, antialias: true }} onCreated={({ gl }) => { gl.domElement.style.opacity = '0' }}>
         <Scene />
         {import.meta.env.DEV && <DevStep />}
       </Canvas>
